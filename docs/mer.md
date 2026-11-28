@@ -7,8 +7,9 @@
 
 Documentos relacionados:
 
-- [Levantamiento de datos y requerimientos](https://claude.ai/artifact/Veo8Raki5Dj4q4AaftxZov)
-- [MER preliminar (tablero editable)](https://claude.ai/artifact/C3eq6HsRi4qoQVAx6Q7hHr)
+- [Levantamiento de datos y requerimientos (Notion)](https://app.notion.com/p/426d146f23ba81cebf46d550e8107d99)
+- [Bitácora del proyecto (Notion)](https://app.notion.com/p/426d146f23ba80f78d81eb868d8f7481)
+- [Diagrama E-R](#2-diagrama-e-r) (Mermaid, en este mismo archivo)
 
 ---
 
