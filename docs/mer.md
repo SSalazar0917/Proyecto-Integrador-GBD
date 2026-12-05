@@ -1,15 +1,16 @@
-# Modelo Entidad-Relación y esquema relacional preliminar
+# Modelo Entidad-Relación y esquema relacional
 
 **Proyecto:** Plataforma de gestión y trazabilidad para la cadena láctea · Lácteos del Valle S.A.S.
 **Asignatura:** Modelado y Construcción de BD relacionales
-**Sesión:** 28-nov-2026 (requerimientos, modelo E-R y acercamiento al modelo relacional)
-**Estado:** borrador. Las cardinalidades dependen de reglas de negocio que aún están por validar.
+**Versión:** 2 (5-dic-2026). Esquema normalizado hasta FNBC. La versión 1 (28-nov) era el MER preliminar.
+**Estado:** las cardinalidades dependen de reglas de negocio que aún están por validar con las áreas.
 
 Documentos relacionados:
 
 - [Levantamiento de datos y requerimientos (Notion)](https://app.notion.com/p/426d146f23ba81cebf46d550e8107d99)
 - [Bitácora del proyecto (Notion)](https://app.notion.com/p/426d146f23ba80f78d81eb868d8f7481)
-- [Diagrama E-R](#2-diagrama-e-r) (Mermaid, en este mismo archivo)
+- [Análisis de normalización](normalizacion.md)
+- [Dataset de tanques](dataset.md)
 
 ---
 
@@ -17,21 +18,37 @@ Documentos relacionados:
 
 > ¿Qué clientes recibieron productos del lote X y en qué condiciones de temperatura se almacenó la leche de ese lote?
 
-La llave común de trazabilidad es **(Lote, Tanque, Fecha)**. La parte de clientes se responde en esta base relacional. La parte de temperatura sale de la base NoSQL de sensores, que se cruza con esta por tanque y fecha.
+La llave común de trazabilidad es **(Lote, Tanque, Fecha)**. La parte de clientes se responde en esta base relacional. La de temperatura sale de la base NoSQL de sensores, que se cruza con esta por tanque y fecha.
 
-## 2. Diagrama E-R
+## 2. Cambios de la versión 2
+
+| Cambio | Motivo |
+| --- | --- |
+| Nueva tabla `tipo_prueba` | La unidad y la categoría dependen del tipo de prueba, no de cada prueba (3FN) |
+| Nueva tabla `bodega` | Los datos de la bodega se repetían en cada fila de inventario (3FN) |
+| Nueva tabla `ruta` y `recepcion.id_ruta` | RF-02 y RF-03 piden registrar la ruta de cada recepción |
+| Nuevas tablas `insumo` y `lote_insumo` | RF-05 pide registrar los insumos de cada lote (relación N:M) |
+| Llaves únicas en `producto`, `inventario` y catálogos | Hacen explícitas las llaves candidatas (FNBC) |
+
+## 3. Diagrama E-R
 
 ```mermaid
 erDiagram
     PRODUCTOR ||--|{ FINCA : posee
     FINCA ||--o{ RECEPCION : entrega
     CENTRO_ACOPIO ||--|{ TANQUE : tiene
+    CENTRO_ACOPIO ||--o{ RUTA : organiza
+    RUTA ||--o{ RECEPCION : recoge
     TANQUE ||--o{ RECEPCION : recibe
     RECEPCION ||--o{ PRUEBA_CALIDAD : "se analiza en"
+    TIPO_PRUEBA ||--o{ PRUEBA_CALIDAD : clasifica
     TANQUE ||--o{ LOTE_ORIGEN : abastece
     LOTE_PRODUCCION ||--|{ LOTE_ORIGEN : usa
     PRODUCTO ||--o{ LOTE_PRODUCCION : "se fabrica en"
+    LOTE_PRODUCCION ||--o{ LOTE_INSUMO : consume
+    INSUMO ||--o{ LOTE_INSUMO : "se usa en"
     LOTE_PRODUCCION ||--o{ INVENTARIO : "se almacena en"
+    BODEGA ||--o{ INVENTARIO : guarda
     LOTE_PRODUCCION ||--o{ DETALLE_PEDIDO : "se despacha en"
     PEDIDO ||--|{ DETALLE_PEDIDO : contiene
     CLIENTE ||--o{ PEDIDO : realiza
@@ -53,6 +70,11 @@ erDiagram
         string nombre
         string municipio
     }
+    RUTA {
+        int id_ruta PK
+        int id_centro FK
+        string nombre
+    }
     TANQUE {
         int id_tanque PK
         int id_centro FK
@@ -62,22 +84,28 @@ erDiagram
         int id_recepcion PK
         int id_finca FK
         int id_tanque FK
+        int id_ruta FK
         datetime fecha_hora_recepcion
         decimal litros
         decimal temp_llegada
     }
+    TIPO_PRUEBA {
+        int id_tipo_prueba PK
+        string nombre UK
+        string categoria
+        string unidad
+    }
     PRUEBA_CALIDAD {
         int id_prueba PK
         int id_recepcion FK
-        string tipo_prueba
+        int id_tipo_prueba FK
         decimal valor
         boolean aprobada
     }
-    LOTE_ORIGEN {
-        int id_lote PK, FK
-        int id_tanque PK, FK
-        date fecha_recepcion PK
-        decimal litros_usados
+    PRODUCTO {
+        int id_producto PK
+        string nombre
+        string presentacion
     }
     LOTE_PRODUCCION {
         int id_lote PK
@@ -86,15 +114,31 @@ erDiagram
         int cantidad
         date fecha_vencimiento
     }
-    PRODUCTO {
-        int id_producto PK
-        string nombre
-        string presentacion
+    LOTE_ORIGEN {
+        int id_lote PK, FK
+        int id_tanque PK, FK
+        date fecha_recepcion PK
+        decimal litros_usados
+    }
+    INSUMO {
+        int id_insumo PK
+        string nombre UK
+        string unidad
+    }
+    LOTE_INSUMO {
+        int id_lote PK, FK
+        int id_insumo PK, FK
+        decimal cantidad
+    }
+    BODEGA {
+        int id_bodega PK
+        string nombre UK
+        string ubicacion
     }
     INVENTARIO {
         int id_inventario PK
         int id_lote FK
-        string bodega
+        int id_bodega FK
         int cantidad_disponible
     }
     CLIENTE {
@@ -102,6 +146,7 @@ erDiagram
         string nit UK
         string nombre
         string ciudad
+        string tipo
     }
     PEDIDO {
         int id_pedido PK
@@ -117,17 +162,15 @@ erDiagram
     }
 ```
 
-Las entidades se agrupan en tres bloques, como en la presentación del curso:
-
-| Bloque | Entidades |
+| Bloque | Tablas |
 | --- | --- |
-| Origen y recepción | Productor, Finca, Centro de acopio, Tanque, Recepción, Prueba de calidad |
-| Transformación e inventario | Producto, Lote de producción, Lote-origen, Inventario |
-| Comercialización | Cliente, Pedido, Detalle de pedido |
+| Origen y recepción | `productor`, `finca`, `centro_acopio`, `ruta`, `tanque`, `recepcion`, `tipo_prueba`, `prueba_calidad` |
+| Transformación e inventario | `producto`, `lote_produccion`, `lote_origen`, `insumo`, `lote_insumo`, `bodega`, `inventario` |
+| Comercialización | `cliente`, `pedido`, `detalle_pedido` |
 
-## 3. Reglas que justifican cada relación
+## 4. Reglas que justifican cada relación
 
-Cada relación se apoya en una regla de negocio del levantamiento de requerimientos. Solo RN-12 está confirmada por los documentos del curso; las demás deben validarse con la evidencia de las áreas antes del 5-dic.
+Solo RN-12 está confirmada por los documentos del curso. Las demás deben validarse con las áreas (issue #6).
 
 | Relación | Cardinalidad | Regla | Estado |
 | --- | --- | --- | --- |
@@ -135,55 +178,60 @@ Cada relación se apoya en una regla de negocio del levantamiento de requerimien
 | Finca – Recepción | 1:N | RN-02: cada recepción viene de una sola finca | Por validar |
 | Tanque – Recepción | 1:N | RN-02: cada recepción se deposita en un solo tanque | Por validar |
 | Centro de acopio – Tanque | 1:N | RN-03: cada tanque pertenece a un solo centro | Por validar |
+| Centro de acopio – Ruta | 1:N | Cada ruta de recolección la organiza un solo centro (supuesto) | Por validar |
+| Ruta – Recepción | 1:N | Cada recepción llega por una sola ruta (supuesto) | Por validar |
 | Recepción – Prueba de calidad | 1:N | RN-05: toda recepción tiene al menos una prueba antes de usarse | Por validar |
-| Lote de producción – Tanque | N:M (vía Lote-origen) | RN-07: un lote usa leche de uno o más tanques y un tanque abastece varios lotes | Por validar |
-| Producto – Lote de producción | 1:N | RN-08: cada lote corresponde a un solo producto | Por validar |
-| Lote de producción – Inventario | 1:N | RN-11: el inventario se lleva por lote y bodega | Por validar |
-| Pedido – Lote de producción | N:M (vía Detalle de pedido) | RN-10: un pedido puede incluir varios lotes y un lote ir en varios pedidos | Por validar |
+| Tipo de prueba – Prueba de calidad | 1:N | Cada prueba es de un solo tipo | Por validar |
+| Lote – Tanque | N:M (vía `lote_origen`) | RN-07: un lote usa leche de uno o más tanques y un tanque abastece varios lotes | Por validar |
+| Producto – Lote | 1:N | RN-08: cada lote corresponde a un solo producto | Por validar |
+| Lote – Insumo | N:M (vía `lote_insumo`) | Un lote usa varios insumos y un insumo se usa en varios lotes (supuesto) | Por validar |
+| Lote – Inventario – Bodega | 1:N y 1:N | RN-11: el inventario se lleva por lote y bodega | Por validar |
+| Pedido – Lote | N:M (vía `detalle_pedido`) | RN-10: un pedido incluye varios lotes y un lote va en varios pedidos | Por validar |
 | Cliente – Pedido | 1:N | Un cliente realiza muchos pedidos; cada pedido es de un solo cliente | Por validar |
-| Lote-origen (llave) | — | RN-12: (Lote, Tanque, Fecha) identifica el origen de la leche de cada lote | Confirmada |
+| Llave de trazabilidad | — | RN-12: (Lote, Tanque, Fecha) identifica el origen de la leche de cada lote | Confirmada |
 
-## 4. Esquema relacional preliminar
+## 5. Esquema relacional normalizado
 
-Reglas de mapeo aplicadas (sesión del 5-dic):
+- **1:N:** la llave foránea va en la tabla del lado N.
+- **N:M:** tabla intermedia con las llaves de ambas entidades (`lote_origen`, `lote_insumo`, `detalle_pedido`).
 
-- **1:N:** la llave foránea va en la tabla del lado N (por ejemplo, `id_cliente` en `pedido`).
-- **N:M:** se crea una tabla intermedia con las llaves foráneas de ambas entidades (`lote_origen` y `detalle_pedido`).
+| Tabla | Llave primaria | Llaves foráneas | Llaves candidatas (únicas) | Otros atributos |
+| --- | --- | --- | --- | --- |
+| `productor` | `id_productor` | — | `documento` | `nombre`, `telefono` |
+| `finca` | `id_finca` | `id_productor` → `productor` | — | `nombre`, `municipio` |
+| `centro_acopio` | `id_centro` | — | — | `nombre`, `municipio` |
+| `ruta` | `id_ruta` | `id_centro` → `centro_acopio` | (`id_centro`, `nombre`) | — |
+| `tanque` | `id_tanque` | `id_centro` → `centro_acopio` | — | `capacidad_litros` |
+| `recepcion` | `id_recepcion` | `id_finca` → `finca`; `id_tanque` → `tanque`; `id_ruta` → `ruta` | — | `fecha_hora_recepcion`, `litros`, `temp_llegada` |
+| `tipo_prueba` | `id_tipo_prueba` | — | `nombre` | `categoria`, `unidad` |
+| `prueba_calidad` | `id_prueba` | `id_recepcion` → `recepcion`; `id_tipo_prueba` → `tipo_prueba` | (`id_recepcion`, `id_tipo_prueba`) | `valor`, `aprobada` |
+| `producto` | `id_producto` | — | (`nombre`, `presentacion`) | — |
+| `lote_produccion` | `id_lote` | `id_producto` → `producto` | — | `fecha_produccion`, `cantidad`, `fecha_vencimiento` |
+| `lote_origen` | (`id_lote`, `id_tanque`, `fecha_recepcion`) | `id_lote` → `lote_produccion`; `id_tanque` → `tanque` | — | `litros_usados` |
+| `insumo` | `id_insumo` | — | `nombre` | `unidad` |
+| `lote_insumo` | (`id_lote`, `id_insumo`) | `id_lote` → `lote_produccion`; `id_insumo` → `insumo` | — | `cantidad` |
+| `bodega` | `id_bodega` | — | `nombre` | `ubicacion` |
+| `inventario` | `id_inventario` | `id_lote` → `lote_produccion`; `id_bodega` → `bodega` | (`id_lote`, `id_bodega`) | `cantidad_disponible` |
+| `cliente` | `id_cliente` | — | `nit` | `nombre`, `ciudad`, `tipo` |
+| `pedido` | `id_pedido` | `id_cliente` → `cliente` | — | `fecha`, `estado` |
+| `detalle_pedido` | (`id_pedido`, `id_lote`) | `id_pedido` → `pedido`; `id_lote` → `lote_produccion` | — | `cantidad`, `precio_unitario` |
 
-| Tabla | Llave primaria | Llaves foráneas | Otros atributos |
-| --- | --- | --- | --- |
-| `productor` | `id_productor` | — | `documento` (única), `nombre`, `telefono` |
-| `finca` | `id_finca` | `id_productor` → `productor` | `nombre`, `municipio` |
-| `centro_acopio` | `id_centro` | — | `nombre`, `municipio` |
-| `tanque` | `id_tanque` | `id_centro` → `centro_acopio` | `capacidad_litros` |
-| `recepcion` | `id_recepcion` | `id_finca` → `finca`; `id_tanque` → `tanque` | `fecha_hora_recepcion`, `litros`, `temp_llegada` |
-| `prueba_calidad` | `id_prueba` | `id_recepcion` → `recepcion` | `tipo_prueba`, `valor`, `aprobada` |
-| `producto` | `id_producto` | — | `nombre`, `presentacion` |
-| `lote_produccion` | `id_lote` | `id_producto` → `producto` | `fecha_produccion`, `cantidad`, `fecha_vencimiento` |
-| `lote_origen` | (`id_lote`, `id_tanque`, `fecha_recepcion`) | `id_lote` → `lote_produccion`; `id_tanque` → `tanque` | `litros_usados` |
-| `inventario` | `id_inventario` | `id_lote` → `lote_produccion` | `bodega`, `cantidad_disponible` |
-| `cliente` | `id_cliente` | — | `nit` (única), `nombre`, `ciudad` |
-| `pedido` | `id_pedido` | `id_cliente` → `cliente` | `fecha`, `estado` |
-| `detalle_pedido` | (`id_pedido`, `id_lote`) | `id_pedido` → `pedido`; `id_lote` → `lote_produccion` | `cantidad`, `precio_unitario` |
+**Cómo se reconstruye el origen de un lote:** `lote_origen` da el tanque y la fecha. Las recepciones de ese tanque en esa fecha dan las fincas, y de ahí los productores.
 
-**Llaves candidatas:** `productor.documento` y `cliente.nit`, además de las llaves primarias.
-
-**Cómo se reconstruye el origen de un lote:** `lote_origen` da el tanque y la fecha. Las recepciones de ese tanque en esa fecha (`recepcion.id_tanque` y la fecha de `fecha_hora_recepcion`) dan las fincas, y de ahí los productores.
-
-### Restricciones de integridad preliminares
+### Restricciones de integridad
 
 | Tipo | Restricción |
 | --- | --- |
 | Entidad | Toda llave primaria es única y no nula |
 | Referencial | Toda llave foránea apunta a una fila existente de la tabla referenciada |
+| Unicidad | Las llaves candidatas de la tabla anterior no se repiten |
 | Dominio | `litros`, `capacidad_litros`, `litros_usados`, `cantidad` y `precio_unitario` mayores que 0 |
 | Dominio | `cantidad_disponible` mayor o igual que 0 |
 | Dominio | `fecha_vencimiento` posterior a `fecha_produccion` |
-| Dominio | `pedido.estado` dentro de una lista cerrada (por definir) |
+| Dominio | `tipo_prueba.categoria` en (fisicoquímica, microbiológica); `pedido.estado` en una lista cerrada por definir |
+| Consistencia | La ruta y el tanque de una recepción pertenecen al mismo centro de acopio |
 
-## 5. Pendientes para el 5-dic
+## 6. Pendientes
 
-- [ ] Validar las reglas RN-01 a RN-13 y ajustar cardinalidades (#6)
-- [ ] Separar catálogos: tipo de prueba, bodega y, si aplica, ruta e insumo
-- [ ] Revisar dependencias y normalizar hasta FNBC (#7)
-- [ ] Decidir si los resultados de laboratorio del dataset alimentan `prueba_calidad` (#8)
+- [ ] Validar las reglas de negocio con las áreas (#6)
+- [ ] Confirmar con el dataset si los resultados de laboratorio alimentan `prueba_calidad` (#8, ver [dataset.md](dataset.md))
