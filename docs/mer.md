@@ -10,7 +10,9 @@ Documentos relacionados:
 - [Levantamiento de datos y requerimientos (Notion)](https://app.notion.com/p/426d146f23ba81cebf46d550e8107d99)
 - [Bitácora del proyecto (Notion)](https://app.notion.com/p/426d146f23ba80f78d81eb868d8f7481)
 - [Análisis de normalización](normalizacion.md)
+- [Criterios de integridad y calidad](calidad.md)
 - [Dataset de tanques](dataset.md)
+- [Bitácora](bitacora.md)
 
 ---
 
@@ -219,6 +221,8 @@ Solo RN-12 está confirmada por los documentos del curso. Las demás deben valid
 **Cómo se reconstruye el origen de un lote:** `lote_origen` da el tanque y la fecha. Las recepciones de ese tanque en esa fecha dan las fincas, y de ahí los productores.
 
 ### Restricciones de integridad
+
+Resumen. El detalle (política de borrado, reglas de negocio y criterios de calidad DAMA) está en [calidad.md](calidad.md).
 
 | Tipo | Restricción |
 | --- | --- |

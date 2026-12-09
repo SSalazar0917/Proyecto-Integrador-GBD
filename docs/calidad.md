@@ -1,0 +1,147 @@
+# Criterios de integridad y calidad de datos
+
+**Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
+**Fecha:** 8-dic-2026 (TID-A2)
+**Marco:** dimensiones de calidad de DAMA-DMBOK
+**Base:** el [esquema relacional normalizado](mer.md#5-esquema-relacional-normalizado) de 18 tablas.
+
+Los rangos y umbrales marcados como *supuesto* se ajustan cuando las áreas los confirmen.
+
+---
+
+## 1. Criterios de integridad
+
+### 1.1 Integridad de entidad
+
+Toda tabla tiene llave primaria única y no nula. Las llaves de las entidades son identificadores generados por la base (no cambian nunca). Las tablas intermedias usan llave compuesta:
+
+| Tabla | Llave compuesta |
+| --- | --- |
+| `lote_origen` | (`id_lote`, `id_tanque`, `fecha_recepcion`) |
+| `lote_insumo` | (`id_lote`, `id_insumo`) |
+| `detalle_pedido` | (`id_pedido`, `id_lote`) |
+
+### 1.2 Integridad referencial
+
+Toda llave foránea apunta a una fila que existe. La política al borrar es **RESTRICT en todas las relaciones**: no se puede borrar un registro que otro usa. La trazabilidad depende del historial completo, así que nada se borra en cascada.
+
+| Si se intenta borrar… | Se impide mientras exista… |
+| --- | --- |
+| Un productor | Alguna de sus fincas |
+| Una finca, un tanque o una ruta | Alguna recepción que los use |
+| Una recepción | Alguna prueba de calidad suya |
+| Un lote | Su origen, sus insumos, su inventario o algún pedido que lo incluya |
+| Un cliente | Algún pedido suyo |
+| Un registro de catálogo (`tipo_prueba`, `bodega`, `insumo`, `producto`) | Algún registro que lo use |
+
+Como las llaves primarias no cambian, no se necesita actualización en cascada.
+
+### 1.3 Integridad de dominio
+
+| Tabla | Campo | Regla |
+| --- | --- | --- |
+| `recepcion` | `litros` | Mayor que 0 |
+| `recepcion` | `temp_llegada` | Entre -5 y 40 °C (*supuesto*: valores fuera de ese rango indican error de captura) |
+| `tanque` | `capacidad_litros` | Mayor que 0 |
+| `tipo_prueba` | `categoria` | Fisicoquímica o microbiológica |
+| `prueba_calidad` | `aprobada` | Verdadero o falso, nunca nulo |
+| `lote_produccion` | `cantidad` | Mayor que 0 |
+| `lote_produccion` | `fecha_vencimiento` | Posterior a `fecha_produccion` |
+| `lote_origen` | `litros_usados` | Mayor que 0 |
+| `lote_insumo` | `cantidad` | Mayor que 0 |
+| `inventario` | `cantidad_disponible` | Mayor o igual que 0 |
+| `pedido` | `estado` | Registrado, despachado, entregado o cancelado (*supuesto*) |
+| `detalle_pedido` | `cantidad`, `precio_unitario` | Mayores que 0 |
+
+### 1.4 Integridad de negocio
+
+Son reglas que cruzan varias tablas. No se resuelven con la estructura del esquema, sino con validaciones o *triggers*:
+
+| Regla | De dónde sale |
+| --- | --- |
+| La ruta y el tanque de una recepción pertenecen al mismo centro de acopio | Modelo |
+| Los litros que un lote toma de un tanque en una fecha no superan los litros recibidos en ese tanque y esa fecha | RN-07, RN-12 |
+| Un lote no se despacha sin una prueba de calidad aprobada | RN-09 |
+| No se despacha un lote vencido | RN-13 |
+| Lo producido en un lote es mayor o igual que su inventario más lo despachado | RN-11 |
+
+## 2. Criterios de calidad (dimensiones DAMA)
+
+| Dimensión | Qué significa aquí | Regla de control | Meta |
+| --- | --- | --- | --- |
+| **Exactitud** | Los datos reflejan lo que pasó en la realidad | La temperatura de llegada coincide con la lectura del sensor del tanque a esa hora (±1 °C, *supuesto*) | 95 % de las recepciones |
+| **Completitud** | Están todos los datos obligatorios | Toda recepción tiene finca, tanque, ruta, fecha, litros y al menos una prueba; todo lote tiene origen | 100 % |
+| **Consistencia** | Los datos no se contradicen entre tablas | Litros usados ≤ litros recibidos; producido ≥ inventario + despachado | 0 casos fuera de regla |
+| **Actualidad** | Los datos se registran a tiempo | La recepción se registra el mismo día; las lecturas de sensores, en menos de 5 minutos (*supuesto*) | 100 % el mismo día |
+| **Validez** | Los valores cumplen formato y dominio | Reglas de dominio de la sección 1.3; NIT y documento con formato válido | 100 % |
+| **Unicidad** | No hay registros duplicados | Documento del productor, NIT del cliente, (lote, bodega) en inventario y nombres de catálogos son únicos | 0 duplicados |
+
+## 3. Consultas de control
+
+Se ejecutan periódicamente; una consulta que devuelve filas indica un problema de calidad.
+
+**Completitud: recepciones sin prueba de calidad**
+
+```sql
+SELECT r.id_recepcion
+FROM recepcion r
+LEFT JOIN prueba_calidad p ON p.id_recepcion = r.id_recepcion
+WHERE p.id_prueba IS NULL;
+```
+
+**Completitud: lotes sin origen registrado**
+
+```sql
+SELECT l.id_lote
+FROM lote_produccion l
+LEFT JOIN lote_origen o ON o.id_lote = l.id_lote
+WHERE o.id_lote IS NULL;
+```
+
+**Consistencia: lotes que usan más leche de la recibida en el tanque ese día**
+
+```sql
+WITH usados AS (
+  SELECT id_tanque, fecha_recepcion, SUM(litros_usados) AS litros_usados
+  FROM lote_origen
+  GROUP BY id_tanque, fecha_recepcion
+),
+recibidos AS (
+  SELECT id_tanque, CAST(fecha_hora_recepcion AS DATE) AS fecha, SUM(litros) AS litros_recibidos
+  FROM recepcion
+  GROUP BY id_tanque, CAST(fecha_hora_recepcion AS DATE)
+)
+SELECT u.id_tanque, u.fecha_recepcion, u.litros_usados,
+       COALESCE(r.litros_recibidos, 0) AS litros_recibidos
+FROM usados u
+LEFT JOIN recibidos r ON r.id_tanque = u.id_tanque AND r.fecha = u.fecha_recepcion
+WHERE u.litros_usados > COALESCE(r.litros_recibidos, 0);
+```
+
+**Integridad de negocio: lotes despachados sin prueba aprobada**
+
+```sql
+SELECT DISTINCT d.id_lote
+FROM detalle_pedido d
+WHERE NOT EXISTS (
+  SELECT 1
+  FROM lote_origen o
+  JOIN recepcion r ON r.id_tanque = o.id_tanque
+                  AND CAST(r.fecha_hora_recepcion AS DATE) = o.fecha_recepcion
+  JOIN prueba_calidad p ON p.id_recepcion = r.id_recepcion
+  WHERE o.id_lote = d.id_lote AND p.aprobada = TRUE
+);
+```
+
+## 4. Responsables (gobierno de datos)
+
+Cada área responde por la calidad de los datos que registra, según la [matriz actores × entidades](https://app.notion.com/p/426d146f23ba81cebf46d550e8107d99):
+
+| Área | Responde por |
+| --- | --- |
+| Acopio | Productores, fincas, rutas, tanques y recepciones |
+| Laboratorio | Tipos de prueba y pruebas de calidad |
+| Planta | Productos, lotes, origen e insumos |
+| Bodega | Bodegas e inventario |
+| Comercial | Clientes, pedidos y detalle |
+| TI | Que las reglas y consultas de control se ejecuten |
