@@ -18,6 +18,12 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 | 5-dic | Preguntas para validar las reglas de negocio con cada área | — | SCRUM-14 |
 | 8-dic | Criterios de integridad y calidad según las dimensiones DAMA | [calidad.md](calidad.md) | SCRUM-21 |
 | 8-dic | Jira retomado como herramienta oficial; bitácora en GitHub | este archivo | SCRUM-22 |
+| 8-dic | Relaciones del MER nombradas con un solo verbo (observación de la profesora) | [mer.md](mer.md) | SCRUM-23 |
+
+### Observaciones de la profesora
+
+- Las relaciones del MER se nombran con verbos, no con frases. Corregido el 8-dic.
+- Algo de las tablas no le cuadra; no quedó claro qué. Queda pendiente aclararlo.
 
 ### Hallazgos
 
@@ -35,6 +41,7 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 
 ### Pendientes
 
+- [ ] Aclarar con la profesora qué no le cuadra de las tablas (SCRUM-24)
 - [ ] Validar las reglas de negocio con las áreas (SCRUM-14)
 - [ ] Descargar los CSV del dataset y anotar columnas (SCRUM-16)
 - [ ] Confirmar la fecha de sustentación (SCRUM-17)

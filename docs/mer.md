@@ -42,16 +42,16 @@ erDiagram
     CENTRO_ACOPIO ||--o{ RUTA : organiza
     RUTA ||--o{ RECEPCION : recoge
     TANQUE ||--o{ RECEPCION : recibe
-    RECEPCION ||--o{ PRUEBA_CALIDAD : "se analiza en"
+    PRUEBA_CALIDAD }o--|| RECEPCION : analiza
     TIPO_PRUEBA ||--o{ PRUEBA_CALIDAD : clasifica
     TANQUE ||--o{ LOTE_ORIGEN : abastece
     LOTE_PRODUCCION ||--|{ LOTE_ORIGEN : usa
-    PRODUCTO ||--o{ LOTE_PRODUCCION : "se fabrica en"
+    LOTE_PRODUCCION }o--|| PRODUCTO : fabrica
     LOTE_PRODUCCION ||--o{ LOTE_INSUMO : consume
-    INSUMO ||--o{ LOTE_INSUMO : "se usa en"
-    LOTE_PRODUCCION ||--o{ INVENTARIO : "se almacena en"
+    LOTE_INSUMO }o--|| INSUMO : emplea
+    INVENTARIO }o--|| LOTE_PRODUCCION : almacena
     BODEGA ||--o{ INVENTARIO : guarda
-    LOTE_PRODUCCION ||--o{ DETALLE_PEDIDO : "se despacha en"
+    DETALLE_PEDIDO }o--|| LOTE_PRODUCCION : despacha
     PEDIDO ||--|{ DETALLE_PEDIDO : contiene
     CLIENTE ||--o{ PEDIDO : realiza
 
