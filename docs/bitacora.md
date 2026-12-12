@@ -1,5 +1,7 @@
 # Bitácora del proyecto
 
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo.
+
 Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://app.notion.com/p/426d146f23ba80f78d81eb868d8f7481) y las tareas se gestionan en Jira (proyecto SCRUM).
 
 ---

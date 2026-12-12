@@ -3,7 +3,7 @@
 **Proyecto integrador:** Plataforma de gestión y trazabilidad para la cadena láctea · Lácteos del Valle S.A.S.\
 **Asignatura:** Modelado y Construcción de Bases de Datos Relacionales\
 **Diplomado:** Gestión de Bases de Datos\
-**Elaborado por:** Sebastián Salazar\
+**Elaborado por:** Sebastián Salazar y Luis Fernando Caicedo\
 **Fecha:** 12 de diciembre de 2026
 
 ## 1. Introducción
