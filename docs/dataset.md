@@ -2,6 +2,8 @@
 
 **Revisado:** 5-dic-2026, a partir de la página pública del dataset. Las columnas exactas de los CSV quedan pendientes: hay que descargarlos desde Mendeley Data.
 
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo
+
 ## Ficha
 
 | Campo | Valor |

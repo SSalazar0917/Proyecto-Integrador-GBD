@@ -1,6 +1,7 @@
 # Normalización del modelo relacional
 
 **Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo
 **Fecha:** 5-dic-2026
 **Resultado:** las 18 tablas del [esquema relacional](mer.md#5-esquema-relacional-normalizado) cumplen 1FN, 2FN, 3FN y FNBC.
 

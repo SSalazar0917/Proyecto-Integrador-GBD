@@ -1,6 +1,7 @@
 # Diseño físico e implementación
 
 **Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo
 **Sesión:** 12-dic-2026 (diseño físico e implementación)
 **Motor:** PostgreSQL 16 · **Esquema:** `lacteos`
 **Resultado:** el esquema normalizado de [mer.md](mer.md) quedó implementado en scripts SQL probados: 18 tablas, 7 índices adicionales, 8 vistas y 1 regla de negocio con *trigger*.

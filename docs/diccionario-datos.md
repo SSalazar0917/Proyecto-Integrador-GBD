@@ -1,6 +1,7 @@
 # Diccionario de datos
 
 **Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo
 **Fecha:** 12-dic-2026 · **Motor:** PostgreSQL 16 · **Esquema:** `lacteos`
 **Fuente:** generado desde el catálogo de la base con [sql/06_diccionario_datos.sql](../sql/06_diccionario_datos.sql). Las descripciones son los comentarios (`COMMENT ON`) de [sql/01_esquema.sql](../sql/01_esquema.sql).
 

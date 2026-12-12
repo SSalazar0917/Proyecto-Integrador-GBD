@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Proyecto integrador · Lácteos del Valle S.A.S.
+-- Equipo: Sebastián Salazar y Luis Fernando Caicedo
 -- 02_indices.sql · Índices según los patrones de acceso
 -- Motor: PostgreSQL 16
 -- =====================================================================

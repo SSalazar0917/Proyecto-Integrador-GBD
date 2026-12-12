@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Proyecto integrador · Lácteos del Valle S.A.S.
+-- Equipo: Sebastián Salazar y Luis Fernando Caicedo
 -- 06_diccionario_datos.sql · Diccionario de datos desde el catálogo
 -- Motor: PostgreSQL 16
 -- =====================================================================

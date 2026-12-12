@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Proyecto integrador · Lácteos del Valle S.A.S.
+-- Equipo: Sebastián Salazar y Luis Fernando Caicedo
 -- 04_datos_prueba.sql · Datos de prueba
 -- Motor: PostgreSQL 16
 -- =====================================================================

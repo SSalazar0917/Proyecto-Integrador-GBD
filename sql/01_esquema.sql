@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Proyecto integrador · Lácteos del Valle S.A.S.
+-- Equipo: Sebastián Salazar y Luis Fernando Caicedo
 -- 01_esquema.sql · Diseño físico: esquema, tablas y restricciones
 -- Motor: PostgreSQL 16
 -- Fuente lógica: docs/mer.md (esquema normalizado hasta FNBC, 18 tablas)

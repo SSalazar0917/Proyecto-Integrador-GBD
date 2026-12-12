@@ -1,6 +1,7 @@
 # Criterios de integridad y calidad de datos
 
 **Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo
 **Fecha:** 8-dic-2026 (TID-A2); actualizado el 12-dic con los criterios de calidad de la leche
 **Marco:** dimensiones de calidad de DAMA-DMBOK
 **Base:** el [esquema relacional normalizado](mer.md#5-esquema-relacional-normalizado) de 18 tablas.

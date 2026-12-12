@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Proyecto integrador · Lácteos del Valle S.A.S.
+-- Equipo: Sebastián Salazar y Luis Fernando Caicedo
 -- 03_vistas.sql · Vistas de trazabilidad y de control de calidad
 -- Motor: PostgreSQL 16
 -- =====================================================================

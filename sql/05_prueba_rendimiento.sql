@@ -1,5 +1,6 @@
 -- =====================================================================
 -- Proyecto integrador · Lácteos del Valle S.A.S.
+-- Equipo: Sebastián Salazar y Luis Fernando Caicedo
 -- 05_prueba_rendimiento.sql · Volumen sintético y planes de ejecución
 -- Motor: PostgreSQL 16
 -- =====================================================================

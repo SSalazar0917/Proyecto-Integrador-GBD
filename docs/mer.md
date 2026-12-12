@@ -1,6 +1,7 @@
 # Modelo Entidad-Relación y esquema relacional
 
 **Proyecto:** Plataforma de gestión y trazabilidad para la cadena láctea · Lácteos del Valle S.A.S.
+**Equipo:** Sebastián Salazar y Luis Fernando Caicedo
 **Asignatura:** Modelado y Construcción de BD relacionales
 **Versión:** 2 (5-dic-2026). Esquema normalizado hasta FNBC. La versión 1 (28-nov) era el MER preliminar.
 **Estado:** las cardinalidades dependen de reglas de negocio que aún están por validar con las áreas.
