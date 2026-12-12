@@ -139,6 +139,13 @@ Si en el futuro los indicadores de gerencia (litros por día, ventas por mes) se
 
 ## 10. Cómo ejecutar
 
+La forma rápida es el script de montaje, que crea la base `lacteos` y corre los scripts 01 a 04 en orden:
+
+- **Windows (PowerShell):** `.\scripts\montar_bd.ps1` (pide la contraseña del usuario `postgres`)
+- **Linux o macOS:** `bash scripts/montar_bd.sh`
+
+Al final muestra 18 tablas y 8 vistas. Para hacerlo a mano:
+
 ```bash
 createdb lacteos
 psql -d lacteos -f sql/01_esquema.sql
