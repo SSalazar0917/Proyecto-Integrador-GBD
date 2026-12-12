@@ -82,11 +82,11 @@ DF = dependencia funcional. En todas las tablas, la llave primaria determina el 
 | --- | --- | --- | --- | --- | --- |
 | `productor` | id_productor → documento, nombre, telefono; documento → id_productor | ✔ | ✔ | ✔ | ✔ |
 | `finca` | id_finca → id_productor, nombre, municipio | ✔ | ✔ | ✔ | ✔ |
-| `centro_acopio` | id_centro → nombre, municipio | ✔ | ✔ | ✔ | ✔ |
+| `centro_acopio` | id_centro → nombre, municipio; nombre → id_centro | ✔ | ✔ | ✔ | ✔ |
 | `ruta` | id_ruta → id_centro, nombre; (id_centro, nombre) → id_ruta | ✔ | ✔ | ✔ | ✔ |
 | `tanque` | id_tanque → id_centro, capacidad_litros | ✔ | ✔ | ✔ | ✔ |
 | `recepcion` | id_recepcion → id_finca, id_tanque, id_ruta, fecha_hora_recepcion, litros, temp_llegada | ✔ | ✔ | ✔ | ✔ |
-| `tipo_prueba` | id_tipo_prueba → nombre, categoria, unidad; nombre → id_tipo_prueba | ✔ | ✔ | ✔ | ✔ |
+| `tipo_prueba` | id_tipo_prueba → nombre, categoria, unidad, limite_minimo, limite_maximo, norma; nombre → id_tipo_prueba | ✔ | ✔ | ✔ | ✔ |
 | `prueba_calidad` | id_prueba → id_recepcion, id_tipo_prueba, valor, aprobada | ✔ | ✔ | ✔ | ✔ |
 | `producto` | id_producto → nombre, presentacion | ✔ | ✔ | ✔ | ✔ |
 | `lote_produccion` | id_lote → id_producto, fecha_produccion, cantidad, fecha_vencimiento | ✔ | ✔ | ✔ | ✔ |
@@ -103,5 +103,6 @@ DF = dependencia funcional. En todas las tablas, la llave primaria determina el 
 
 - **`fecha_vencimiento` se guarda en el lote.** Podría calcularse con la fecha de producción y la vida útil del producto. Se guarda porque la vida útil puede variar entre lotes (supuesto). Si las áreas confirman que es fija por producto, pasa a `producto` como `vida_util_dias`.
 - **`precio_unitario` se guarda en el detalle del pedido.** No es una redundancia: guarda el precio del momento de la venta, que puede cambiar después.
+- **`aprobada` se guarda en cada prueba**, aunque podría calcularse con el valor y los límites de `tipo_prueba`. Los límites legales pueden cambiar; guardar la decisión del laboratorio conserva el historial de lo que se aceptó en su momento. La vista `v_control_prueba_fuera_de_limite` detecta si alguna decisión no cuadra con los límites vigentes.
 - **El productor no se guarda en la recepción.** Se obtiene a través de la finca; guardarlo dos veces sería una dependencia transitiva.
 - **La consistencia entre ruta y tanque** (que sean del mismo centro) no se resuelve normalizando. Es una restricción de integridad que se implementará con un *trigger* o una validación.

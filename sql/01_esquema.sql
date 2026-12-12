@@ -117,19 +117,27 @@ COMMENT ON COLUMN recepcion.litros               IS 'Litros recibidos. Mayor que
 COMMENT ON COLUMN recepcion.temp_llegada         IS 'Temperatura de la leche al llegar, en °C. Entre -5 y 40 (supuesto).';
 
 CREATE TABLE tipo_prueba (
-    id_tipo_prueba  INTEGER     GENERATED ALWAYS AS IDENTITY,
-    nombre          VARCHAR(60) NOT NULL,
-    categoria       VARCHAR(15) NOT NULL,
-    unidad          VARCHAR(15) NOT NULL,
+    id_tipo_prueba  INTEGER       GENERATED ALWAYS AS IDENTITY,
+    nombre          VARCHAR(60)   NOT NULL,
+    categoria       VARCHAR(15)   NOT NULL,
+    unidad          VARCHAR(25)   NOT NULL,
+    limite_minimo   NUMERIC(14,3),
+    limite_maximo   NUMERIC(14,3),
+    norma           VARCHAR(60),
     CONSTRAINT pk_tipo_prueba PRIMARY KEY (id_tipo_prueba),
     CONSTRAINT uq_tipo_prueba_nombre UNIQUE (nombre),
-    CONSTRAINT ck_tipo_prueba_categoria CHECK (categoria IN ('fisicoquimica', 'microbiologica'))
+    CONSTRAINT ck_tipo_prueba_categoria CHECK (categoria IN ('fisicoquimica', 'microbiologica')),
+    CONSTRAINT ck_tipo_prueba_limites CHECK (limite_minimo IS NULL OR limite_maximo IS NULL
+                                             OR limite_minimo <= limite_maximo)
 );
-COMMENT ON TABLE  tipo_prueba                IS 'Catálogo de pruebas de laboratorio.';
+COMMENT ON TABLE  tipo_prueba                IS 'Catálogo de pruebas de laboratorio con sus límites de aceptación.';
 COMMENT ON COLUMN tipo_prueba.id_tipo_prueba IS 'Identificador generado por la base.';
-COMMENT ON COLUMN tipo_prueba.nombre         IS 'Nombre de la prueba (grasa, UFC, células somáticas...). Único.';
+COMMENT ON COLUMN tipo_prueba.nombre         IS 'Nombre de la prueba (grasa, mesófilos, densidad...). Único.';
 COMMENT ON COLUMN tipo_prueba.categoria      IS 'fisicoquimica o microbiologica.';
-COMMENT ON COLUMN tipo_prueba.unidad         IS 'Unidad en que se expresa el resultado (%, UFC/ml...).';
+COMMENT ON COLUMN tipo_prueba.unidad         IS 'Unidad en que se expresa el resultado (%, UFC/ml, g/ml...).';
+COMMENT ON COLUMN tipo_prueba.limite_minimo  IS 'Valor mínimo aceptable. Nulo si la norma no fija mínimo.';
+COMMENT ON COLUMN tipo_prueba.limite_maximo  IS 'Valor máximo aceptable. Nulo si la norma no fija máximo.';
+COMMENT ON COLUMN tipo_prueba.norma          IS 'Norma que fija los límites. Nulo si la prueba es solo informativa.';
 
 CREATE TABLE prueba_calidad (
     id_prueba       INTEGER       GENERATED ALWAYS AS IDENTITY,
@@ -149,7 +157,7 @@ COMMENT ON COLUMN prueba_calidad.id_prueba      IS 'Identificador generado por l
 COMMENT ON COLUMN prueba_calidad.id_recepcion   IS 'Recepción analizada.';
 COMMENT ON COLUMN prueba_calidad.id_tipo_prueba IS 'Tipo de prueba. Una sola prueba de cada tipo por recepción.';
 COMMENT ON COLUMN prueba_calidad.valor          IS 'Valor medido, en la unidad del tipo de prueba.';
-COMMENT ON COLUMN prueba_calidad.aprobada       IS 'Verdadero si el valor cumple el criterio de calidad.';
+COMMENT ON COLUMN prueba_calidad.aprobada       IS 'Decisión del laboratorio al momento del análisis. Se guarda porque los límites pueden cambiar con el tiempo.';
 
 -- ---------------------------------------------------------------------
 -- Bloque 2 · Transformación e inventario

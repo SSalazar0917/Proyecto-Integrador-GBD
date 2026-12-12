@@ -6,7 +6,7 @@
 
 Convenciones: **PK** llave primaria · **UQ** valor único · **FK** llave foránea (todas con `ON DELETE RESTRICT`) · **CK** regla de validación · *identidad* = número generado por la base.
 
-18 tablas y 71 columnas. Las reglas de validación (CK) de cada tabla se listan debajo de ella.
+18 tablas y 74 columnas. Las reglas de validación (CK) de cada tabla se listan debajo de ella.
 
 ## Origen y recepción
 
@@ -82,16 +82,19 @@ Cada entrega de leche de una finca en un tanque.
 
 ### `tipo_prueba`
 
-Catálogo de pruebas de laboratorio.
+Catálogo de pruebas de laboratorio con sus límites de aceptación.
 
 | Columna | Tipo | Nulo | Por defecto | Restricciones | Descripción |
 | --- | --- | --- | --- | --- | --- |
 | `id_tipo_prueba` | integer | No | identidad (generado) | PK | Identificador generado por la base. |
-| `nombre` | varchar(60) | No | — | UQ | Nombre de la prueba (grasa, UFC, células somáticas...). Único. |
+| `nombre` | varchar(60) | No | — | UQ | Nombre de la prueba (grasa, mesófilos, densidad...). Único. |
 | `categoria` | varchar(15) | No | — | CK | fisicoquimica o microbiologica. |
-| `unidad` | varchar(15) | No | — | — | Unidad en que se expresa el resultado (%, UFC/ml...). |
+| `unidad` | varchar(25) | No | — | — | Unidad en que se expresa el resultado (%, UFC/ml, g/ml...). |
+| `limite_minimo` | numeric(14,3) | Sí | — | CK | Valor mínimo aceptable. Nulo si la norma no fija mínimo. |
+| `limite_maximo` | numeric(14,3) | Sí | — | CK | Valor máximo aceptable. Nulo si la norma no fija máximo. |
+| `norma` | varchar(60) | Sí | — | — | Norma que fija los límites. Nulo si la prueba es solo informativa. |
 
-**Validaciones:** `ck_tipo_prueba_categoria`: `categoria IN ('fisicoquimica', 'microbiologica')`
+**Validaciones:** `ck_tipo_prueba_limites`: `limite_minimo IS NULL OR limite_maximo IS NULL OR limite_minimo <= limite_maximo`; `ck_tipo_prueba_categoria`: `categoria IN ('fisicoquimica', 'microbiologica')`
 
 ### `prueba_calidad`
 
@@ -103,7 +106,7 @@ Resultado de una prueba de laboratorio sobre una recepción.
 | `id_recepcion` | integer | No | — | UQ, FK → recepcion | Recepción analizada. |
 | `id_tipo_prueba` | integer | No | — | UQ, FK → tipo_prueba | Tipo de prueba. Una sola prueba de cada tipo por recepción. |
 | `valor` | numeric(14,3) | No | — | — | Valor medido, en la unidad del tipo de prueba. |
-| `aprobada` | boolean | No | — | — | Verdadero si el valor cumple el criterio de calidad. |
+| `aprobada` | boolean | No | — | — | Decisión del laboratorio al momento del análisis. Se guarda porque los límites pueden cambiar con el tiempo. |
 
 ## Transformación e inventario
 
@@ -129,7 +132,7 @@ Cantidad de un producto fabricada en una fecha.
 | `cantidad` | integer | No | — | CK | Unidades fabricadas. Mayor que 0. |
 | `fecha_vencimiento` | date | No | — | CK | Fecha de vencimiento. Posterior a la de producción. |
 
-**Validaciones:** `ck_lote_vencimiento`: `fecha_vencimiento > fecha_produccion`; `ck_lote_cantidad`: `cantidad > 0`
+**Validaciones:** `ck_lote_cantidad`: `cantidad > 0`; `ck_lote_vencimiento`: `fecha_vencimiento > fecha_produccion`
 
 ### `lote_origen`
 

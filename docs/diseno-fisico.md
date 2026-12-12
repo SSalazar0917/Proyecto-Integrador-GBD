@@ -3,7 +3,7 @@
 **Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
 **Sesión:** 12-dic-2026 (diseño físico e implementación)
 **Motor:** PostgreSQL 16 · **Esquema:** `lacteos`
-**Resultado:** el esquema normalizado de [mer.md](mer.md) quedó implementado en scripts SQL probados: 18 tablas, 7 índices adicionales, 6 vistas y 1 regla de negocio con *trigger*.
+**Resultado:** el esquema normalizado de [mer.md](mer.md) quedó implementado en scripts SQL probados: 18 tablas, 7 índices adicionales, 8 vistas y 1 regla de negocio con *trigger*.
 
 | Script | Contenido |
 | --- | --- |
@@ -28,7 +28,7 @@ La correspondencia con el diseño lógico se verificó contra el catálogo de la
 | Llaves primarias, incluidas 3 compuestas | 18 `PRIMARY KEY` | ✔ |
 | Llaves candidatas | 10 `UNIQUE` | ✔ |
 | Relaciones 1:N y N:M | 18 `FOREIGN KEY` | ✔ |
-| Reglas de dominio ([calidad.md](calidad.md)) | 13 `CHECK` y columnas `NOT NULL` | ✔ |
+| Reglas de dominio ([calidad.md](calidad.md)) | 14 `CHECK` y columnas `NOT NULL` | ✔ |
 | Regla ruta-tanque del mismo centro | *Trigger* `trg_recepcion_mismo_centro` | ✔ |
 
 ## 2. Convenciones de nombres
@@ -59,7 +59,7 @@ El tipo se ajustó al dominio de cada dato: lo bastante amplio para los valores 
 | Identificadores | `INTEGER GENERATED ALWAYS AS IDENTITY` | La base genera el número con una secuencia y no deja escribirlo a mano. `INTEGER` alcanza para más de 2.000 millones de filas. |
 | Litros y capacidades | `NUMERIC(8,1)` | Exacto, con un decimal; hasta 9.999.999,9 litros. `FLOAT` daría errores de redondeo. |
 | Temperatura | `NUMERIC(4,1)` | Un decimal, entre -999,9 y 999,9; el `CHECK` lo limita a -5 y 40 °C. |
-| Resultados de laboratorio | `NUMERIC(14,3)` | Cubre desde porcentajes de grasa (3,6) hasta recuentos de bacterias (310.000 UFC/ml). |
+| Resultados de laboratorio y límites | `NUMERIC(14,3)` | Cubre desde la densidad (1,031 g/ml) hasta recuentos de bacterias (700.000 UFC/ml), con tres decimales. |
 | Precios | `NUMERIC(12,2)` | Dinero en pesos, sin errores de redondeo. |
 | Cantidades de unidades | `INTEGER` | Las unidades no tienen decimales. |
 | Fecha y hora de recepción | `TIMESTAMPTZ` | Guarda la zona horaria; evita errores al cruzar con las lecturas de los sensores, que pueden venir en otra zona horaria. |
@@ -71,7 +71,7 @@ El tipo se ajustó al dominio de cada dato: lo bastante amplio para los valores 
 ## 4. Restricciones y acciones referenciales
 
 - **Claves:** `PRIMARY KEY` en todas las tablas; `UNIQUE` en las llaves candidatas; `FOREIGN KEY` en todas las relaciones.
-- **Validación:** `NOT NULL` en todo dato obligatorio (solo `productor.telefono` es opcional) y 13 reglas `CHECK`.
+- **Validación:** `NOT NULL` en todo dato obligatorio y 14 reglas `CHECK`. Solo son opcionales `productor.telefono` y los límites y la norma de `tipo_prueba`, que quedan vacíos cuando la norma no fija un límite.
 - **Valores por defecto:** la fecha y hora de recepción, la fecha de producción y la de pedido toman la fecha actual; `pedido.estado` empieza en `'registrado'` y `inventario.cantidad_disponible` en 0.
 - **Acción referencial: `ON DELETE RESTRICT` y `ON UPDATE RESTRICT` en las 18 llaves foráneas.** La trazabilidad necesita el historial completo: borrar un lote en cascada haría desaparecer su origen y sus despachos. Los identificadores nunca cambian, así que tampoco hace falta propagar actualizaciones. `SET NULL` no aplica porque ninguna llave foránea admite nulos.
 
@@ -118,6 +118,8 @@ Las vistas guardan la consulta, no los datos: cada vez que se consultan, leen la
 | `v_control_lote_sin_origen` | Completitud: lotes sin origen. |
 | `v_control_consumo_tanque` | Consistencia: lotes que usaron más leche de la recibida. |
 | `v_control_lote_despachado_sin_aprobacion` | RN-09: lotes despachados con leche no aprobada. |
+| `v_control_prueba_fuera_de_limite` | Exactitud: pruebas aprobadas con valores fuera de los límites del Decreto 616 de 2006. |
+| `v_control_recepcion_caliente` | Alerta: leche recibida a más de 4 °C. |
 
 Las de control implementan las consultas de [calidad.md](calidad.md): si devuelven filas, hay un problema. Con los datos de prueba todas devuelven cero, y al despachar a propósito un lote con leche rechazada, `v_control_lote_despachado_sin_aprobacion` lo detectó.
 

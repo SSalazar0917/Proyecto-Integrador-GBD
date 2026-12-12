@@ -17,6 +17,8 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 | 7 índices según patrones de acceso; planes de ejecución con unas 219.000 recepciones sintéticas | [02_indices.sql](../sql/02_indices.sql), [05_prueba_rendimiento.sql](../sql/05_prueba_rendimiento.sql) | SCRUM-26 |
 | 6 vistas: 2 de trazabilidad y 4 de control de calidad | [03_vistas.sql](../sql/03_vistas.sql) | SCRUM-27 |
 | Diccionario de datos generado desde el catálogo y documento de diseño físico | [diccionario-datos.md](diccionario-datos.md), [diseno-fisico.md](diseno-fisico.md) | SCRUM-28 |
+| Criterios de calidad de la leche cruda según el Decreto 616 de 2006: límites legales en `tipo_prueba` y 2 vistas de control nuevas | [calidad.md](calidad.md#3-criterios-de-calidad-de-la-leche) | SCRUM-29 |
+| Documento consolidado del TID-A2 en Markdown y Word | [tid-a2.md](tid-a2.md), [entregas/](../entregas/) | SCRUM-20 |
 
 ### Hallazgos
 
@@ -24,6 +26,7 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 - PostgreSQL no indexa las llaves foráneas por sí solo; hay que crear los índices de las consultas críticas.
 - Al probar las vistas apareció un error en la regla RN-09: una recepción debe contar como aprobada solo si pasa **todas** sus pruebas, no alguna. Se corrigió en la vista y en [calidad.md](calidad.md).
 - Decisión: no desnormalizar y no particionar por ahora; queda propuesto particionar `recepcion` por año si crece.
+- Los criterios de calidad de la leche no son supuestos: grasa, proteína, extracto seco, densidad, acidez, mesófilos e inhibidores tienen límites legales en el Decreto 616 de 2006.
 
 ### Pendientes
 
@@ -68,7 +71,8 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 - [x] Modelo relacional (mer.md, sección 5)
 - [x] Dependencias, anomalías y formas normales (normalizacion.md)
 - [x] Criterios de integridad y calidad (calidad.md)
-- [ ] Entrega el 11-dic (SCRUM-20)
+- [x] Documento de entrega: [tid-a2.md](tid-a2.md) y [Word](../entregas/TID-A2_Lacteos_del_Valle.docx) (12-dic)
+- [ ] Entrega (SCRUM-20)
 
 ### Pendientes
 

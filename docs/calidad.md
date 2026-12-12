@@ -1,7 +1,7 @@
 # Criterios de integridad y calidad de datos
 
 **Proyecto:** Lácteos del Valle S.A.S. · Modelado y Construcción de BD relacionales
-**Fecha:** 8-dic-2026 (TID-A2)
+**Fecha:** 8-dic-2026 (TID-A2); actualizado el 12-dic con los criterios de calidad de la leche
 **Marco:** dimensiones de calidad de DAMA-DMBOK
 **Base:** el [esquema relacional normalizado](mer.md#5-esquema-relacional-normalizado) de 18 tablas.
 
@@ -41,9 +41,10 @@ Como las llaves primarias no cambian, no se necesita actualización en cascada.
 | Tabla | Campo | Regla |
 | --- | --- | --- |
 | `recepcion` | `litros` | Mayor que 0 |
-| `recepcion` | `temp_llegada` | Entre -5 y 40 °C (*supuesto*: valores fuera de ese rango indican error de captura) |
+| `recepcion` | `temp_llegada` | Entre -5 y 40 °C (*supuesto*: valores fuera de ese rango indican error de captura; por encima de 4 °C se genera una alerta) |
 | `tanque` | `capacidad_litros` | Mayor que 0 |
 | `tipo_prueba` | `categoria` | Fisicoquímica o microbiológica |
+| `tipo_prueba` | `limite_minimo`, `limite_maximo` | El mínimo no puede superar al máximo |
 | `prueba_calidad` | `aprobada` | Verdadero o falso, nunca nulo |
 | `lote_produccion` | `cantidad` | Mayor que 0 |
 | `lote_produccion` | `fecha_vencimiento` | Posterior a `fecha_produccion` |
@@ -69,14 +70,38 @@ Son reglas que cruzan varias tablas. No se resuelven con la estructura del esque
 
 | Dimensión | Qué significa aquí | Regla de control | Meta |
 | --- | --- | --- | --- |
-| **Exactitud** | Los datos reflejan lo que pasó en la realidad | La temperatura de llegada coincide con la lectura del sensor del tanque a esa hora (±1 °C, *supuesto*) | 95 % de las recepciones |
+| **Exactitud** | Los datos reflejan lo que pasó en la realidad | La temperatura de llegada coincide con la lectura del sensor del tanque a esa hora (±1 °C, *supuesto*); ninguna prueba aprobada está fuera de los límites legales | 95 % de las recepciones; 0 pruebas fuera de límite |
 | **Completitud** | Están todos los datos obligatorios | Toda recepción tiene finca, tanque, ruta, fecha, litros y al menos una prueba; todo lote tiene origen | 100 % |
 | **Consistencia** | Los datos no se contradicen entre tablas | Litros usados ≤ litros recibidos; producido ≥ inventario + despachado | 0 casos fuera de regla |
 | **Actualidad** | Los datos se registran a tiempo | La recepción se registra el mismo día; las lecturas de sensores, en menos de 5 minutos (*supuesto*) | 100 % el mismo día |
 | **Validez** | Los valores cumplen formato y dominio | Reglas de dominio de la sección 1.3; NIT y documento con formato válido | 100 % |
 | **Unicidad** | No hay registros duplicados | Documento del productor, NIT del cliente, (lote, bodega) en inventario y nombres de catálogos son únicos | 0 duplicados |
 
-## 3. Consultas de control
+## 3. Criterios de calidad de la leche
+
+Además de la calidad de los **datos**, la base guarda la calidad de la **leche**. Los límites de aceptación no son supuestos: salen de la norma colombiana y quedan registrados en la tabla `tipo_prueba` (columnas `limite_minimo`, `limite_maximo` y `norma`).
+
+| Prueba | Unidad | Límite | Norma |
+| --- | --- | --- | --- |
+| Grasa | % m/v | mínimo 3,00 | Decreto 616 de 2006 |
+| Proteína | % m/v | mínimo 2,90 | Decreto 1880 de 2011 |
+| Extracto seco total | % m/m | mínimo 11,30 | Decreto 616 de 2006 |
+| Densidad a 15 °C | g/ml | entre 1,030 y 1,033 | Decreto 616 de 2006 |
+| Acidez | % ácido láctico | entre 0,13 y 0,17 | Decreto 616 de 2006 |
+| Recuento de mesófilos aerobios | UFC/ml | menos de 700.000 | Decreto 616 de 2006 |
+| Inhibidores (antibióticos) | presencia | ausencia | Decreto 616 de 2006 |
+| Células somáticas | cél/ml | sin límite legal; informativa | — |
+| Urea | mg/dl | sin límite legal; informativa | — |
+
+**Fuente:** Ministerio de Salud y Protección Social, *Perfil sanitario nacional de leche cruda*, tabla 2 (características de la leche cruda según el Decreto 616 de 2006).
+
+Cómo se usan en la base:
+
+- **Una recepción se acepta solo si pasa todas sus pruebas** con límite. Una sola prueba fuera de rango la rechaza.
+- **Temperatura:** la leche cruda debe enfriarse lo antes posible a 4 °C. La vista `v_control_recepcion_caliente` alerta cuando una recepción llega por encima de 4 °C.
+- **Exactitud de las decisiones:** la vista `v_control_prueba_fuera_de_limite` detecta pruebas marcadas como aprobadas con un valor fuera de los límites.
+
+## 4. Consultas de control
 
 Se ejecutan periódicamente; una consulta que devuelve filas indica un problema de calidad. En la base quedaron implementadas como vistas `v_control_*` (ver [sql/03_vistas.sql](../sql/03_vistas.sql)).
 
@@ -132,7 +157,7 @@ WHERE NOT EXISTS (SELECT 1 FROM prueba_calidad p WHERE p.id_recepcion = r.id_rec
    OR EXISTS     (SELECT 1 FROM prueba_calidad p WHERE p.id_recepcion = r.id_recepcion AND NOT p.aprobada);
 ```
 
-## 4. Responsables (gobierno de datos)
+## 5. Responsables (gobierno de datos)
 
 Cada área responde por la calidad de los datos que registra, según la [matriz actores × entidades](https://app.notion.com/p/426d146f23ba81cebf46d550e8107d99):
 

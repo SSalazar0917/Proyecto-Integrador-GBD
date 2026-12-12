@@ -33,6 +33,7 @@ La llave común de trazabilidad es **(Lote, Tanque, Fecha)**. La parte de client
 | Nueva tabla `ruta` y `recepcion.id_ruta` | RF-02 y RF-03 piden registrar la ruta de cada recepción |
 | Nuevas tablas `insumo` y `lote_insumo` | RF-05 pide registrar los insumos de cada lote (relación N:M) |
 | Llaves únicas en `producto`, `inventario` y catálogos | Hacen explícitas las llaves candidatas (FNBC) |
+| Límites legales en `tipo_prueba` (12-dic) | Cada prueba guarda su rango de aceptación según el Decreto 616 de 2006, ver [calidad.md](calidad.md#3-criterios-de-calidad-de-la-leche) |
 
 ## 3. Diagrama E-R
 
@@ -71,7 +72,7 @@ erDiagram
     }
     CENTRO_ACOPIO {
         int id_centro PK
-        string nombre
+        string nombre UK
         string municipio
     }
     RUTA {
@@ -98,6 +99,9 @@ erDiagram
         string nombre UK
         string categoria
         string unidad
+        decimal limite_minimo
+        decimal limite_maximo
+        string norma
     }
     PRUEBA_CALIDAD {
         int id_prueba PK
@@ -207,7 +211,7 @@ Solo RN-12 está confirmada por los documentos del curso. Las demás deben valid
 | `ruta` | `id_ruta` | `id_centro` → `centro_acopio` | (`id_centro`, `nombre`) | — |
 | `tanque` | `id_tanque` | `id_centro` → `centro_acopio` | — | `capacidad_litros` |
 | `recepcion` | `id_recepcion` | `id_finca` → `finca`; `id_tanque` → `tanque`; `id_ruta` → `ruta` | — | `fecha_hora_recepcion`, `litros`, `temp_llegada` |
-| `tipo_prueba` | `id_tipo_prueba` | — | `nombre` | `categoria`, `unidad` |
+| `tipo_prueba` | `id_tipo_prueba` | — | `nombre` | `categoria`, `unidad`, `limite_minimo`, `limite_maximo`, `norma` |
 | `prueba_calidad` | `id_prueba` | `id_recepcion` → `recepcion`; `id_tipo_prueba` → `tipo_prueba` | (`id_recepcion`, `id_tipo_prueba`) | `valor`, `aprobada` |
 | `producto` | `id_producto` | — | (`nombre`, `presentacion`) | — |
 | `lote_produccion` | `id_lote` | `id_producto` → `producto` | — | `fecha_produccion`, `cantidad`, `fecha_vencimiento` |

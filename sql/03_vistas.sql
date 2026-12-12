@@ -100,3 +100,18 @@ WHERE NOT EXISTS (SELECT 1 FROM prueba_calidad p
    OR EXISTS     (SELECT 1 FROM prueba_calidad p
                   WHERE p.id_recepcion = ol.id_recepcion AND NOT p.aprobada);
 COMMENT ON VIEW v_control_lote_despachado_sin_aprobacion IS 'Regla RN-09: lotes despachados con leche de una recepción sin pruebas o con alguna prueba no aprobada.';
+
+CREATE VIEW v_control_prueba_fuera_de_limite AS
+SELECT p.id_prueba, p.id_recepcion, t.nombre AS prueba, p.valor,
+       t.limite_minimo, t.limite_maximo, p.aprobada
+FROM prueba_calidad p
+JOIN tipo_prueba t ON t.id_tipo_prueba = p.id_tipo_prueba
+WHERE p.aprobada
+  AND (p.valor < t.limite_minimo OR p.valor > t.limite_maximo);
+COMMENT ON VIEW v_control_prueba_fuera_de_limite IS 'Exactitud: pruebas marcadas como aprobadas cuyo valor está fuera de los límites de la norma.';
+
+CREATE VIEW v_control_recepcion_caliente AS
+SELECT r.id_recepcion, r.id_tanque, r.fecha_hora_recepcion, r.temp_llegada
+FROM recepcion r
+WHERE r.temp_llegada > 4;
+COMMENT ON VIEW v_control_recepcion_caliente IS 'Alerta: leche recibida por encima de 4 °C, la temperatura de enfriamiento recomendada.';
