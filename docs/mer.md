@@ -12,6 +12,8 @@ Documentos relacionados:
 - [Análisis de normalización](normalizacion.md)
 - [Criterios de integridad y calidad](calidad.md)
 - [Dataset de tanques](dataset.md)
+- [Diseño físico e implementación](diseno-fisico.md)
+- [Diccionario de datos](diccionario-datos.md)
 - [Bitácora](bitacora.md)
 
 ---
@@ -201,7 +203,7 @@ Solo RN-12 está confirmada por los documentos del curso. Las demás deben valid
 | --- | --- | --- | --- | --- |
 | `productor` | `id_productor` | — | `documento` | `nombre`, `telefono` |
 | `finca` | `id_finca` | `id_productor` → `productor` | — | `nombre`, `municipio` |
-| `centro_acopio` | `id_centro` | — | — | `nombre`, `municipio` |
+| `centro_acopio` | `id_centro` | — | `nombre` | `municipio` |
 | `ruta` | `id_ruta` | `id_centro` → `centro_acopio` | (`id_centro`, `nombre`) | — |
 | `tanque` | `id_tanque` | `id_centro` → `centro_acopio` | — | `capacidad_litros` |
 | `recepcion` | `id_recepcion` | `id_finca` → `finca`; `id_tanque` → `tanque`; `id_ruta` → `ruta` | — | `fecha_hora_recepcion`, `litros`, `temp_llegada` |

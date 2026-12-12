@@ -61,7 +61,7 @@ Son reglas que cruzan varias tablas. No se resuelven con la estructura del esque
 | --- | --- |
 | La ruta y el tanque de una recepción pertenecen al mismo centro de acopio | Modelo |
 | Los litros que un lote toma de un tanque en una fecha no superan los litros recibidos en ese tanque y esa fecha | RN-07, RN-12 |
-| Un lote no se despacha sin una prueba de calidad aprobada | RN-09 |
+| Un lote no se despacha si alguna recepción de su leche no tiene pruebas o tiene una prueba no aprobada | RN-09 |
 | No se despacha un lote vencido | RN-13 |
 | Lo producido en un lote es mayor o igual que su inventario más lo despachado | RN-11 |
 
@@ -78,7 +78,7 @@ Son reglas que cruzan varias tablas. No se resuelven con la estructura del esque
 
 ## 3. Consultas de control
 
-Se ejecutan periódicamente; una consulta que devuelve filas indica un problema de calidad.
+Se ejecutan periódicamente; una consulta que devuelve filas indica un problema de calidad. En la base quedaron implementadas como vistas `v_control_*` (ver [sql/03_vistas.sql](../sql/03_vistas.sql)).
 
 **Completitud: recepciones sin prueba de calidad**
 
@@ -118,19 +118,18 @@ LEFT JOIN recibidos r ON r.id_tanque = u.id_tanque AND r.fecha = u.fecha_recepci
 WHERE u.litros_usados > COALESCE(r.litros_recibidos, 0);
 ```
 
-**Integridad de negocio: lotes despachados sin prueba aprobada**
+**Integridad de negocio: lotes despachados con leche no aprobada**
+
+Una recepción cuenta como aprobada solo si pasa **todas** sus pruebas. Esta consulta encuentra los lotes despachados que usaron leche de una recepción sin pruebas o con alguna prueba rechazada:
 
 ```sql
-SELECT DISTINCT d.id_lote
+SELECT DISTINCT d.id_lote, r.id_recepcion
 FROM detalle_pedido d
-WHERE NOT EXISTS (
-  SELECT 1
-  FROM lote_origen o
-  JOIN recepcion r ON r.id_tanque = o.id_tanque
-                  AND CAST(r.fecha_hora_recepcion AS DATE) = o.fecha_recepcion
-  JOIN prueba_calidad p ON p.id_recepcion = r.id_recepcion
-  WHERE o.id_lote = d.id_lote AND p.aprobada = TRUE
-);
+JOIN lote_origen o ON o.id_lote = d.id_lote
+JOIN recepcion r  ON r.id_tanque = o.id_tanque
+                 AND CAST(r.fecha_hora_recepcion AS DATE) = o.fecha_recepcion
+WHERE NOT EXISTS (SELECT 1 FROM prueba_calidad p WHERE p.id_recepcion = r.id_recepcion)
+   OR EXISTS     (SELECT 1 FROM prueba_calidad p WHERE p.id_recepcion = r.id_recepcion AND NOT p.aprobada);
 ```
 
 ## 4. Responsables (gobierno de datos)

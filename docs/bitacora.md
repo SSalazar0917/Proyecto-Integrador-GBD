@@ -4,6 +4,37 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 
 ---
 
+## Sesión 3 · 12-dic-2026 · Diseño físico e implementación
+
+**Visto en clase:** paso del esquema lógico al motor, objetos de la base (tablas, vistas, índices, restricciones, secuencias, esquemas), tipos de datos, restricciones y acciones referenciales, DDL, índices B-tree y hash, organización física y particionamiento, plan de ejecución, nomenclatura, diccionario de datos y desnormalización controlada (resultado de aprendizaje RAA3).
+**Asignado:** el material no menciona un trabajo independiente nuevo. Pendiente confirmarlo.
+
+### Trabajo realizado
+
+| Qué se hizo | Documento | Jira |
+| --- | --- | --- |
+| Script DDL en PostgreSQL 16: 18 tablas, 18 PK, 10 UNIQUE, 18 FK con RESTRICT, 13 CHECK, comentarios y un *trigger*; datos de prueba | [01_esquema.sql](../sql/01_esquema.sql), [04_datos_prueba.sql](../sql/04_datos_prueba.sql) | SCRUM-25 |
+| 7 índices según patrones de acceso; planes de ejecución con unas 219.000 recepciones sintéticas | [02_indices.sql](../sql/02_indices.sql), [05_prueba_rendimiento.sql](../sql/05_prueba_rendimiento.sql) | SCRUM-26 |
+| 6 vistas: 2 de trazabilidad y 4 de control de calidad | [03_vistas.sql](../sql/03_vistas.sql) | SCRUM-27 |
+| Diccionario de datos generado desde el catálogo y documento de diseño físico | [diccionario-datos.md](diccionario-datos.md), [diseno-fisico.md](diseno-fisico.md) | SCRUM-28 |
+
+### Hallazgos
+
+- Con los índices, la trazabilidad hacia atrás pasa de 20,1 ms a 0,32 ms y la hacia adelante de 1,16 ms a 0,07 ms.
+- PostgreSQL no indexa las llaves foráneas por sí solo; hay que crear los índices de las consultas críticas.
+- Al probar las vistas apareció un error en la regla RN-09: una recepción debe contar como aprobada solo si pasa **todas** sus pruebas, no alguna. Se corrigió en la vista y en [calidad.md](calidad.md).
+- Decisión: no desnormalizar y no particionar por ahora; queda propuesto particionar `recepcion` por año si crece.
+
+### Pendientes
+
+- [ ] Confirmar si hay trabajo independiente para esta sesión
+- [ ] Confirmar la entrega del TID-A2 (SCRUM-20)
+- [ ] Aclarar con la profesora qué no le cuadra de las tablas (SCRUM-24)
+- [ ] Validar las reglas de negocio con las áreas (SCRUM-14)
+- [ ] Descargar los CSV del dataset (SCRUM-16)
+
+---
+
 ## Sesión 2 · 5-dic-2026 · Diseño y normalización
 
 **Visto en clase:** paso del modelo entidad-relación al relacional, dependencias funcionales, anomalías y formas normales.
