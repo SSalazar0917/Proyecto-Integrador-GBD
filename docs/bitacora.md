@@ -6,6 +6,40 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 
 ---
 
+## Sesión 4 · 19-dic-2026 · Consultas SQL y base NoSQL
+
+**Según el cronograma:** desarrollar consultas SQL.
+**Asignado:** pendiente confirmar si hay trabajo independiente.
+
+### Trabajo realizado
+
+| Qué se hizo | Documento | Jira |
+| --- | --- | --- |
+| PostgreSQL 16 instalado en el PC del equipo; base montada con `montar_bd.ps1` (18 tablas y 8 vistas) y trazabilidad probada con el lote 1. Se corrigió la codificación del script (tildes en Windows PowerShell) | [montar_bd.ps1](../scripts/montar_bd.ps1) | SCRUM-30 |
+| 9 consultas de trazabilidad e indicadores (RF-10 a RF-13 y RN-13), probadas en pgAdmin | [07_consultas.sql](../sql/07_consultas.sql) | SCRUM-31 |
+| Colección time-series `lecturas_tanque` en MongoDB con 576 lecturas **sintéticas** y agregación de la temperatura de almacenamiento por lote (RF-12) | [nosql.md](nosql.md), [nosql/](../nosql/) | SCRUM-32 |
+| Bitácora de la sesión | este archivo | SCRUM-33 |
+
+### Hallazgos
+
+- La pregunta guía ya se responde completa para el lote 1: los clientes salen de PostgreSQL y la temperatura de MongoDB, cruzando por (Lote, Tanque, Fecha). La temperatura es de lecturas sintéticas.
+- La temperatura que está en la base relacional es la de **llegada** de cada recepción, no la de almacenamiento; esta última solo existe en la NoSQL.
+- En Windows PowerShell, un `.ps1` en UTF-8 sin BOM muestra mal las tildes; hay que guardarlo con BOM.
+- En el MongoDB local había una base vacía `lacteso_valle`, de una guía de clase. Se borró porque no hacía parte del diseño.
+- El conteo de restricciones `CHECK` es 14, no 13: se corrigió en la sesión 3.
+
+### Pendientes
+
+- [ ] Prototipo que responda la pregunta guía en vivo (SCRUM-34)
+- [ ] Definir la ventana de almacenamiento para la temperatura del lote (SCRUM-35)
+- [ ] Reemplazar las lecturas sintéticas por las del dataset (SCRUM-16)
+- [ ] Confirmar la entrega del TID-A2 (SCRUM-20)
+- [ ] Aclarar con la profesora qué no le cuadra de las tablas (SCRUM-24)
+- [ ] Validar las reglas de negocio con las áreas (SCRUM-14)
+- [ ] Confirmar la fecha de sustentación (SCRUM-17)
+
+---
+
 ## Sesión 3 · 12-dic-2026 · Diseño físico e implementación
 
 **Visto en clase:** paso del esquema lógico al motor, objetos de la base (tablas, vistas, índices, restricciones, secuencias, esquemas), tipos de datos, restricciones y acciones referenciales, DDL, índices B-tree y hash, organización física y particionamiento, plan de ejecución, nomenclatura, diccionario de datos y desnormalización controlada (resultado de aprendizaje RAA3).
@@ -15,7 +49,7 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 
 | Qué se hizo | Documento | Jira |
 | --- | --- | --- |
-| Script DDL en PostgreSQL 16: 18 tablas, 18 PK, 10 UNIQUE, 18 FK con RESTRICT, 13 CHECK, comentarios y un *trigger*; datos de prueba | [01_esquema.sql](../sql/01_esquema.sql), [04_datos_prueba.sql](../sql/04_datos_prueba.sql) | SCRUM-25 |
+| Script DDL en PostgreSQL 16: 18 tablas, 18 PK, 10 UNIQUE, 18 FK con RESTRICT, 14 CHECK, comentarios y un *trigger*; datos de prueba | [01_esquema.sql](../sql/01_esquema.sql), [04_datos_prueba.sql](../sql/04_datos_prueba.sql) | SCRUM-25 |
 | 7 índices según patrones de acceso; planes de ejecución con unas 219.000 recepciones sintéticas | [02_indices.sql](../sql/02_indices.sql), [05_prueba_rendimiento.sql](../sql/05_prueba_rendimiento.sql) | SCRUM-26 |
 | 6 vistas: 2 de trazabilidad y 4 de control de calidad | [03_vistas.sql](../sql/03_vistas.sql) | SCRUM-27 |
 | Diccionario de datos generado desde el catálogo y documento de diseño físico | [diccionario-datos.md](diccionario-datos.md), [diseno-fisico.md](diseno-fisico.md) | SCRUM-28 |
