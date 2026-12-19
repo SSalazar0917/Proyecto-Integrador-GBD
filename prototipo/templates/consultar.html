@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block titulo %}Consultar lote{% endblock %}
+{% block contenido %}
+<section class="pregunta">
+  <h1>¿Qué clientes recibieron productos del lote, y a qué temperatura se almacenó su leche?</h1>
+  <form method="get" class="buscar">
+    <label for="lote">Lote</label>
+    <input id="lote" name="lote" inputmode="numeric" value="{{ lote_txt }}" placeholder="Ej. 1" autofocus>
+    <button type="submit">Consultar</button>
+    {% if lotes %}
+      <span class="sugerencia">Lotes registrados:
+        {% for l in lotes %}<a href="?lote={{ l.id_lote }}">{{ l.id_lote }}</a>{% if not loop.last %}, {% endif %}{% endfor %}
+      </span>
+    {% endif %}
+  </form>
+</section>
+
+{% if lote %}
+<section class="ficha">
+  <div><span class="etiqueta">Lote</span><strong>{{ lote.id_lote }}</strong></div>
+  <div><span class="etiqueta">Producto</span>{{ lote.producto }} · {{ lote.presentacion }}</div>
+  <div><span class="etiqueta">Unidades</span>{{ lote.cantidad }}</div>
+  <div><span class="etiqueta">Producido</span>{{ lote.fecha_produccion.strftime('%d-%m-%Y') }}</div>
+  <div><span class="etiqueta">Vence</span>{{ lote.fecha_vencimiento.strftime('%d-%m-%Y') }}</div>
+</section>
+
+<div class="dos-columnas">
+  <section class="panel">
+    <h2>1. Clientes que lo recibieron <span class="fuente">PostgreSQL · RF-10</span></h2>
+    {% if clientes %}
+    <table>
+      <thead><tr><th>Cliente</th><th>NIT</th><th>Ciudad</th><th class="num">Unidades</th><th>Estado</th></tr></thead>
+      <tbody>
+      {% for c in clientes %}
+        <tr><td>{{ c.cliente }}</td><td>{{ c.nit }}</td><td>{{ c.ciudad }}</td>
+            <td class="num">{{ c.unidades }}</td><td>{{ c.estados }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+      <p class="vacio">Este lote todavía no se ha despachado a ningún cliente.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>2. Temperatura de almacenamiento <span class="fuente">MongoDB · RF-12</span></h2>
+    {% if mongo_error %}
+      <div class="aviso aviso-error">No hay conexión con MongoDB: {{ mongo_error }}. Los datos de PostgreSQL sí se muestran.</div>
+    {% elif temperaturas %}
+      {% for t in temperaturas %}
+      <div class="tanque">
+        <div class="tanque-cabeza">
+          <strong>Tanque {{ t.id_tanque }}</strong> · {{ t.fecha_recepcion.strftime('%d-%m-%Y') }}
+          · {{ t.litros_usados|num }} L usados
+          {% if t.lecturas and t.temp_max > limite %}<span class="chip chip-alerta">superó {{ limite|num }} °C</span>
+          {% elif t.lecturas %}<span class="chip chip-ok">siempre ≤ {{ limite|num }} °C</span>{% endif %}
+        </div>
+        {% if t.lecturas %}
+        <div class="cifras">
+          <div><span class="etiqueta">Mín</span>{{ t.temp_min|num(2) }} °C</div>
+          <div><span class="etiqueta">Prom</span>{{ t.temp_prom|num(2) }} °C</div>
+          <div><span class="etiqueta">Máx</span>{{ t.temp_max|num(2) }} °C</div>
+          <div><span class="etiqueta">Sobre {{ limite|num }} °C</span>{{ t.pct_sobre|num }} %</div>
+          <div><span class="etiqueta">Lecturas</span>{{ t.lecturas }}</div>
+        </div>
+        {% if t.grafica %}
+        <svg class="grafica" viewBox="0 0 {{ t.grafica.ancho }} {{ t.grafica.alto }}" preserveAspectRatio="none"
+             role="img" aria-label="Temperatura del tanque {{ t.id_tanque }} durante el día">
+          <rect x="0" y="0" width="{{ t.grafica.ancho }}" height="{{ t.grafica.limite_y }}" class="zona-alerta"/>
+          <line x1="0" x2="{{ t.grafica.ancho }}" y1="{{ t.grafica.limite_y }}" y2="{{ t.grafica.limite_y }}" class="linea-limite"/>
+          <polyline points="{{ t.grafica.puntos }}" class="linea-temp"/>
+        </svg>
+        <div class="eje"><span>00:00</span><span>4 °C ┄</span><span>24:00</span></div>
+        {% endif %}
+        {% if t.sinteticas %}
+          <p class="nota">{{ t.sinteticas }} de {{ t.lecturas }} lecturas son <strong>sintéticas</strong> (no vienen del dataset).</p>
+        {% endif %}
+        {% else %}
+          <p class="vacio">No hay lecturas de este tanque ese día.</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="vacio">El lote no tiene origen registrado, así que no se puede cruzar con los sensores.</p>
+    {% endif %}
+  </section>
+</div>
+
+<section class="panel">
+  <h2>Origen de la leche <span class="fuente">PostgreSQL · RF-11</span></h2>
+  {% if origen %}
+  <table>
+    <thead><tr><th>Tanque</th><th>Fecha</th><th>Recepción</th><th>Finca</th><th>Municipio</th><th>Productor</th>
+               <th class="num">Litros</th><th class="num">Llegó a</th><th>Calidad</th></tr></thead>
+    <tbody>
+    {% for o in origen %}
+      <tr><td>{{ o.id_tanque }}</td><td>{{ o.fecha_recepcion.strftime('%d-%m-%Y') }}</td><td>{{ o.id_recepcion }}</td>
+          <td>{{ o.finca }}</td><td>{{ o.municipio }}</td><td>{{ o.productor }}</td>
+          <td class="num">{{ o.litros_recibidos|num }}</td>
+          <td class="num {{ 'alerta' if o.temp_llegada > limite }}">{{ o.temp_llegada|num }} °C</td>
+          <td><span class="chip {{ 'chip-ok' if o.calidad == 'aprobada' else 'chip-alerta' }}">{{ o.calidad }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="nota">"Llegó a" es la temperatura al recibir la leche; la de almacenamiento sale de los sensores del tanque.</p>
+  {% else %}
+    <p class="vacio">Sin origen registrado.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+{% if controles %}
+<section class="panel controles">
+  <h2>Controles de calidad de datos <span class="fuente">vistas v_control_*</span></h2>
+  <ul>
+  {% for c in controles %}
+    <li class="{{ 'mal' if c.filas else 'bien' }}"><span class="cuenta">{{ c.filas }}</span>{{ c.nombre }}</li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endblock %}

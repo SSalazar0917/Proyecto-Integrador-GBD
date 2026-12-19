@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Trazabilidad{% endblock %} · Lácteos del Valle</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <span class="marca-nombre">Lácteos del Valle</span>
+      <span class="marca-sub">Prototipo de trazabilidad · lote, tanque y fecha</span>
+    </div>
+    <nav>
+      <a href="{{ url_for('consultar') }}" class="{{ 'activo' if request.endpoint == 'consultar' }}">Consultar lote</a>
+      <a href="{{ url_for('registrar') }}" class="{{ 'activo' if request.endpoint == 'registrar' }}">Registrar datos</a>
+    </nav>
+  </header>
+
+  <main>
+    {% with mensajes = get_flashed_messages(with_categories=true) %}
+      {% for tipo, texto in mensajes %}
+        <div class="aviso aviso-{{ tipo }}">{{ texto }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block contenido %}{% endblock %}
+  </main>
+
+  <footer>
+    Proyecto integrador · Diplomado en Gestión de Bases de Datos · Sebastián Salazar y Luis Fernando Caicedo
+  </footer>
+</body>
+</html>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block titulo %}Registrar datos{% endblock %}
+{% block contenido %}
+<p class="intro">Registra datos y luego consulta el lote: la respuesta cambia en vivo. Si un dato viola una regla, la base lo rechaza y dice cuál.</p>
+
+<div class="tres-columnas">
+  <section class="panel">
+    <h2>Recepción de leche <span class="fuente">PostgreSQL</span></h2>
+    <form method="post" action="{{ url_for('registrar_recepcion') }}" class="formulario">
+      <label>Finca
+        <select name="id_finca" required>
+          {% for f in fincas %}<option value="{{ f.id_finca }}">{{ f.id_finca }} · {{ f.nombre }} ({{ f.productor }})</option>{% endfor %}
+        </select></label>
+      <label>Ruta
+        <select name="id_ruta" required>
+          {% for r in rutas %}<option value="{{ r.id_ruta }}">{{ r.nombre }} · {{ r.centro }}</option>{% endfor %}
+        </select></label>
+      <label>Tanque
+        <select name="id_tanque" required>
+          {% for t in tanques %}<option value="{{ t.id_tanque }}">Tanque {{ t.id_tanque }} · {{ t.centro }}</option>{% endfor %}
+        </select></label>
+      <label>Fecha y hora <input type="datetime-local" name="fecha_hora" value="{{ ahora }}" required></label>
+      <label>Litros <input name="litros" inputmode="decimal" required placeholder="Ej. 800"></label>
+      <label>Temperatura de llegada (°C) <input name="temp_llegada" inputmode="decimal" required placeholder="Ej. 3,9"></label>
+      <button type="submit">Registrar recepción</button>
+    </form>
+    <p class="nota">Prueba de integridad: una ruta y un tanque de centros distintos, litros negativos o 50 °C.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Lectura del sensor <span class="fuente">MongoDB</span></h2>
+    <form method="post" action="{{ url_for('registrar_lectura') }}" class="formulario">
+      <label>Tanque
+        <select name="id_tanque" required>
+          {% for t in tanques %}<option value="{{ t.id_tanque }}">Tanque {{ t.id_tanque }} · {{ t.centro }}</option>{% endfor %}
+        </select></label>
+      <label>Fecha y hora <input type="datetime-local" name="fecha_hora" value="{{ ahora }}" required></label>
+      <label>Temperatura de la leche (°C) <input name="temp_leche_c" inputmode="decimal" required placeholder="Ej. 3,7"></label>
+      <label class="check"><input type="checkbox" name="agitador"> Agitador encendido</label>
+      <button type="submit">Registrar lectura</button>
+    </form>
+    <p class="nota">Se guarda con <code>meta.origen = "registro_manual"</code>. Para verla en la consulta, usa el día de recepción de un lote (ej. 10-12-2026 para el lote 1).</p>
+  </section>
+
+  <section class="panel">
+    <h2>Despacho a un cliente <span class="fuente">PostgreSQL</span></h2>
+    <form method="post" action="{{ url_for('registrar_despacho') }}" class="formulario">
+      <label>Cliente
+        <select name="id_cliente" required>
+          {% for c in clientes %}<option value="{{ c.id_cliente }}">{{ c.nombre }} · {{ c.ciudad }}</option>{% endfor %}
+        </select></label>
+      <label>Lote
+        <select name="id_lote" required>
+          {% for l in lotes %}<option value="{{ l.id_lote }}">Lote {{ l.id_lote }} · {{ l.producto }} · vence {{ l.fecha_vencimiento.strftime('%d-%m-%Y') }}</option>{% endfor %}
+        </select></label>
+      <label>Unidades <input name="cantidad" inputmode="numeric" required placeholder="Ej. 100"></label>
+      <label>Precio unitario (COP) <input name="precio_unitario" inputmode="decimal" required placeholder="Ej. 4200"></label>
+      <button type="submit">Registrar despacho</button>
+    </form>
+    <p class="nota">Antes de guardar se valida RN-13 (lote vencido) y RN-09 (leche no aprobada). El pedido y su detalle se guardan en una sola transacción.</p>
+  </section>
+</div>
+{% endblock %}
