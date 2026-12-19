@@ -14,6 +14,7 @@
 | [sql/04_datos_prueba.sql](../sql/04_datos_prueba.sql) | Datos de prueba pequeños e inventados |
 | [sql/05_prueba_rendimiento.sql](../sql/05_prueba_rendimiento.sql) | Volumen sintético y planes de ejecución |
 | [sql/06_diccionario_datos.sql](../sql/06_diccionario_datos.sql) | Consulta que genera el [diccionario de datos](diccionario-datos.md) |
+| [sql/07_consultas.sql](../sql/07_consultas.sql) | Consultas de trazabilidad e indicadores (RF-10 a RF-13), sesión del 19-dic |
 
 ---
 
@@ -141,7 +142,7 @@ Si en el futuro los indicadores de gerencia (litros por día, ventas por mes) se
 
 La forma rápida es el script de montaje, que crea la base `lacteos` y corre los scripts 01 a 04 en orden:
 
-- **Windows (PowerShell):** `.\scripts\montar_bd.ps1` (pide la contraseña del usuario `postgres`)
+- **Windows (PowerShell):** `powershell -ExecutionPolicy Bypass -File .\scripts\montar_bd.ps1` (pide la contraseña del usuario `postgres`; `-ExecutionPolicy Bypass` evita que Windows bloquee el script). Probado el 19-dic-2026.
 - **Linux o macOS:** `bash scripts/montar_bd.sh`
 
 Al final muestra 18 tablas y 8 vistas. Para hacerlo a mano:

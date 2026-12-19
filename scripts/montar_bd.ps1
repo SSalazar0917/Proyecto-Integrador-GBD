@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # Proyecto integrador · Lácteos del Valle S.A.S.
 # Equipo: Sebastián Salazar y Luis Fernando Caicedo
 # montar_bd.ps1 · Crea la base "lacteos" en PostgreSQL (Windows)
@@ -14,6 +14,10 @@ param(
     [switch]$SinDatos
 )
 $ErrorActionPreference = "Stop"
+
+# Consola en UTF-8 para que tildes y eñes de psql se vean bien
+$codificacionAnterior = [Console]::OutputEncoding
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 
 # Busca psql en el PATH o en la carpeta de instalación por defecto
 $psql = (Get-Command psql -ErrorAction SilentlyContinue).Source
@@ -44,4 +48,5 @@ foreach ($s in $scripts) {
 Write-Host "`nComprobación (debe mostrar 18 tablas y 8 vistas):"
 & $psql -U $Usuario -d $Base -c "SELECT 'tablas' AS objeto, count(*) FROM information_schema.tables WHERE table_schema='lacteos' AND table_type='BASE TABLE' UNION ALL SELECT 'vistas', count(*) FROM information_schema.views WHERE table_schema='lacteos';"
 Remove-Item Env:PGPASSWORD
+[Console]::OutputEncoding = $codificacionAnterior
 Write-Host "Base $Base lista."
