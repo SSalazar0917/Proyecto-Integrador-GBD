@@ -19,7 +19,7 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 | 9 consultas de trazabilidad e indicadores (RF-10 a RF-13 y RN-13), probadas en pgAdmin | [07_consultas.sql](../sql/07_consultas.sql) | SCRUM-31 |
 | Colección time-series `lecturas_tanque` en MongoDB con 576 lecturas **sintéticas** y agregación de la temperatura de almacenamiento por lote (RF-12) | [nosql.md](nosql.md), [nosql/](../nosql/) | SCRUM-32 |
 | Bitácora de la sesión | este archivo | SCRUM-33 |
-| Guía práctica de la sesión 4 aplicada a nuestro modelo: consultas del Momento 4, productores por finca N:M (Actividad 1), vehículos y recorridos de recolección (Actividad 2) y calidad fuera de rango (Actividad 3), en la copia `lacteos_taller` | [taller-sesion4.md](taller-sesion4.md), [09_taller_sesion4.sql](../sql/09_taller_sesion4.sql), [Word](../entregas/Taller_Sesion4_Lacteos_del_Valle.docx) | SCRUM-36 |
+| Guía práctica de la sesión 4 aplicada a nuestro modelo: consultas del Momento 4, productores por finca N:M (Actividad 1), vehículos y recorridos de recolección (Actividad 2) y calidad fuera de rango (Actividad 3), en la copia `lacteos_taller` | [taller-sesion4.md](taller-sesion4.md), [09_taller_sesion4.sql](../sql/09_taller_sesion4.sql), [Word](../entregas/Taller_Sesion4_Lacteos_del_Valle.docx), [guía con capturas](../entregas/Guia_Sesion4_con_capturas.docx) | SCRUM-36 |
 | Prototipo web (opción B: consulta + registro) conectado a PostgreSQL y MongoDB, con usuario `app_lacteos` de permisos mínimos; probado en el PC con las dos bases | [prototipo.md](prototipo.md), [prototipo/](../prototipo/), [08_rol_app.sql](../sql/08_rol_app.sql) | SCRUM-34 |
 
 ### Hallazgos
@@ -32,11 +32,11 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 - El prototipo responde la pregunta guía en vivo: al registrar un despacho aparece un cliente nuevo, y al registrar una lectura caliente el tanque pasa a "superó 4 °C". El trigger y los `CHECK` rechazan los datos inválidos con el nombre de la regla.
 - El modelo de ejemplo de la guía difiere del nuestro: lote de una sola recepción, pruebas 1:1 con columnas fijas, `SERIAL` y temperatura ≤ 6 °C. Sus comandos tienen errores (`\c` en pgAdmin, columna `nombre_nombre`). Queda documentado para la conversación con la docente (SCRUM-24).
 - A 4 de las 6 recepciones de prueba no se les midió la acidez.
+- Decisión del equipo: las actividades 1 y 2 del taller quedan solo en `lacteos_taller`; el modelo oficial sigue con 18 tablas.
 - Con los datos de prueba ningún lote usa leche rechazada, así que RN-09 no se puede mostrar en vivo sin agregar un lote con ese origen.
 
 ### Pendientes
 
-- [ ] Decidir si las actividades 1 y 2 del taller pasan al modelo oficial (de 18 a 21 tablas; cambia RN-01)
 - [ ] Desplegar el prototipo y las bases en la nube (épica SCRUM-7)
 - [ ] Definir la ventana de almacenamiento para la temperatura del lote (SCRUM-35)
 - [ ] Reemplazar las lecturas sintéticas por las del dataset (SCRUM-16)
