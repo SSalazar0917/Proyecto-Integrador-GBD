@@ -19,6 +19,7 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 | 9 consultas de trazabilidad e indicadores (RF-10 a RF-13 y RN-13), probadas en pgAdmin | [07_consultas.sql](../sql/07_consultas.sql) | SCRUM-31 |
 | Colección time-series `lecturas_tanque` en MongoDB con 576 lecturas **sintéticas** y agregación de la temperatura de almacenamiento por lote (RF-12) | [nosql.md](nosql.md), [nosql/](../nosql/) | SCRUM-32 |
 | Bitácora de la sesión | este archivo | SCRUM-33 |
+| Prototipo web (opción B: consulta + registro) conectado a PostgreSQL y MongoDB, con usuario `app_lacteos` de permisos mínimos; probado en el PC con las dos bases | [prototipo.md](prototipo.md), [prototipo/](../prototipo/), [08_rol_app.sql](../sql/08_rol_app.sql) | SCRUM-34 |
 
 ### Hallazgos
 
@@ -27,10 +28,12 @@ Registro por sesión de clase. La misma bitácora se lleva en [Notion](https://a
 - En Windows PowerShell, un `.ps1` en UTF-8 sin BOM muestra mal las tildes; hay que guardarlo con BOM.
 - En el MongoDB local había una base vacía `lacteso_valle`, de una guía de clase. Se borró porque no hacía parte del diseño.
 - El conteo de restricciones `CHECK` es 14, no 13: se corrigió en la sesión 3.
+- El prototipo responde la pregunta guía en vivo: al registrar un despacho aparece un cliente nuevo, y al registrar una lectura caliente el tanque pasa a "superó 4 °C". El trigger y los `CHECK` rechazan los datos inválidos con el nombre de la regla.
+- Con los datos de prueba ningún lote usa leche rechazada, así que RN-09 no se puede mostrar en vivo sin agregar un lote con ese origen.
 
 ### Pendientes
 
-- [ ] Prototipo que responda la pregunta guía en vivo (SCRUM-34)
+- [ ] Desplegar el prototipo y las bases en la nube (épica SCRUM-7)
 - [ ] Definir la ventana de almacenamiento para la temperatura del lote (SCRUM-35)
 - [ ] Reemplazar las lecturas sintéticas por las del dataset (SCRUM-16)
 - [ ] Confirmar la entrega del TID-A2 (SCRUM-20)
