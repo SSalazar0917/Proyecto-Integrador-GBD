@@ -5,7 +5,8 @@
 **Diplomado:** Gestión de Bases de Datos\
 **Elaborado por:** Sebastián Salazar y Luis Fernando Caicedo\
 **Fecha:** 19 de diciembre de 2026\
-**Script:** [sql/09_taller_sesion4.sql](../sql/09_taller_sesion4.sql)
+**Script:** [sql/09_taller_sesion4.sql](../sql/09_taller_sesion4.sql)\
+**Guía con capturas de pgAdmin:** [entregas/Guia_Sesion4_con_capturas.docx](../entregas/Guia_Sesion4_con_capturas.docx) (capturas en [img/taller-sesion4/](img/taller-sesion4/))
 
 ## 1. Qué pide la guía y cómo se resolvió
 
